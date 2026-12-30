@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Models bench</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef1f6;--ink:#17213a;--panel:#fff;--line:#c5ccdb;--accent:#3b4cca}
+@media(prefers-color-scheme:dark){:root{--bg:#121829;--ink:#e6e9f4;--panel:#1b2338;--line:#35405e;--accent:#98a5ff}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:56rem;margin:auto;padding:1.5rem}h1{font:600 2rem Georgia,serif;margin:0}
+textarea,pre{box-sizing:border-box;width:100%;background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:4px;padding:.8rem;font:inherit}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 Consolas,monospace;min-height:12rem}
+button{margin:.25rem .25rem .25rem 0;padding:.55rem .9rem;border:1px solid var(--accent);border-radius:4px;background:none;color:var(--accent);font:inherit;cursor:pointer}
+button:hover,button:focus-visible{background:var(--accent);color:var(--bg)}button:disabled{opacity:.4}
+</style>
+<main><h1>Claude Models bench</h1>
+<p>Type a prompt for the first two tasks. The other three use fixed inputs. Every run makes paid API calls.</p>
+<textarea id="p" rows="3" aria-label="Prompt">How many words are in: the quick brown fox jumps?</textarea>
+<div><button data-t="task1">Ask Claude</button><button data-t="task2">Use the tool</button><button data-t="task3">Check stop reasons</button><button data-t="task4">Run long document</button><button data-t="task5">Compare with OpenAI</button></div>
+<pre id="o" aria-live="polite">Choose an action to see its result here.</pre></main>
+<script>
+const buttons=[...document.querySelectorAll("button")],out=document.getElementById("o");
+buttons.forEach(b=>b.onclick=async()=>{
+  buttons.forEach(x=>x.disabled=true);out.textContent="Running "+b.textContent+"…";
+  try{const r=await fetch("/api/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task:b.dataset.t,prompt:document.getElementById("p").value})});
+    const d=await r.json();out.textContent=d.error||(typeof d.result==="string"?d.result:JSON.stringify(d.result,null,2));}
+  catch(e){out.textContent="Cannot reach the server. Check that it is still running.";}
+  buttons.forEach(x=>x.disabled=false);
+});
+</script></html>
