@@ -1,4 +1,5 @@
 import json, os
+from urllib.parse import urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from .core import ROOT
 from . import task1_sdk_setup as t1, task2_tool_use as t2, task3_stop_reasons as t3
@@ -15,7 +16,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self) -> None:
-        if self.path == "/":
+        if urlsplit(self.path).path == "/":
             self.send(200, (ROOT / "web" / "index.html").read_bytes(), "text/html")
         else:
             self.send(404, b"not found", "text/plain")
